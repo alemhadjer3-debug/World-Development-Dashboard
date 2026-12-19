@@ -92,7 +92,7 @@ World-Development-Dashboard/
 1. Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/alemhadjer3-debug/World-Development-Dashboard.git/
 cd World-Development-Dashboard
 ```
 
