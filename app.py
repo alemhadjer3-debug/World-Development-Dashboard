@@ -44,6 +44,14 @@ all_continents = sorted(df["continent"].unique())
 
 st.sidebar.title("Dashboard Filters")
 
+st.sidebar.markdown(
+    """
+    Explore the dataset using the filters below.
+    """
+)
+
+st.sidebar.divider()
+
 year = st.sidebar.select_slider(
     "Select Year",
     options=years,
@@ -98,7 +106,18 @@ if year != years[0]:
 # 6. DASHBOARD HEADER
 # ==========================================
 
-st.title(f"🌍 World Development Dashboard - {year}")
+st.title("World Development Dashboard")
+
+st.markdown(
+    """
+    Explore global development through population,
+    economic growth, and life expectancy.
+
+    **Dataset:** Gapminder | **Period:** 1952–2007
+    """
+)
+
+st.divider()
 
 st.caption(
     f"Source: Gapminder | "
