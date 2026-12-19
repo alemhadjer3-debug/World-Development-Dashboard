@@ -3,14 +3,18 @@ import streamlit as st
 
 from src.data import load_data, filter_data
 from src.kpis import compute_kpis
+
 from src.charts import (
     METRICS,
     CONTINENT_COLORS,
     by_continent_over_time,
     create_bubble_chart,
     create_top_countries_chart,
-    create_evolution_chart
+    create_evolution_chart,
+    create_country_evolution_chart,
+    create_comparison_chart
 )
+
 
 
 # ==========================================
@@ -200,10 +204,15 @@ with tab1:
     fig_bubble = create_bubble_chart(d, year)
 
     with left:
-        st.plotly_chart(
+        
+        event = st.plotly_chart(
             fig_bubble,
-            use_container_width=True
+            use_container_width=True,
+            on_select="rerun",
+            selection_mode="points",
+            key="bubbles"
         )
+
 
     # Top N countries
     with right:
@@ -319,4 +328,191 @@ with tab3:
         data=csv,
         file_name=f"gapminder_{year}.csv",
         mime="text/csv"
+    )
+
+
+# ==========================================
+# 9. IDENTIFY SELECTED COUNTRY
+# ==========================================
+
+points = event.selection.points
+
+if points:
+
+    country = points[0]["customdata"][0]
+
+    # Ensure the selected country is still
+    # available after changing filters
+    if country not in d["country"].values:
+        country = d.loc[
+            d["pop"].idxmax(),
+            "country"
+        ]
+
+else:
+
+    # Default: most populated country
+    country = d.loc[
+        d["pop"].idxmax(),
+        "country"
+    ]
+
+
+
+# ==========================================
+# 10. COUNTRY DETAILS
+# ==========================================
+
+st.divider()
+
+st.header(f"Country Details: {country}")
+
+# Current country information
+current_country = df[
+    (df["country"] == country) &
+    (df["year"] == year)
+].iloc[0]
+
+# Country information in 1952
+baseline_country = df[
+    (df["country"] == country) &
+    (df["year"] == years[0])
+].iloc[0]
+
+
+# Calculate deltas
+life_change = (
+    current_country["lifeExp"] -
+    baseline_country["lifeExp"]
+)
+
+if baseline_country["gdpPercap"] != 0:
+    gdp_change = (
+        (current_country["gdpPercap"] -
+         baseline_country["gdpPercap"])
+        / baseline_country["gdpPercap"]
+    ) * 100
+else:
+    gdp_change = None
+
+if baseline_country["pop"] != 0:
+    pop_change = (
+        (current_country["pop"] -
+         baseline_country["pop"])
+        / baseline_country["pop"]
+    ) * 100
+else:
+    pop_change = None
+
+
+# Display country KPIs
+st.subheader(f"{country} in {year}")
+
+c1, c2, c3 = st.columns(3)
+
+c1.metric(
+    "Life Expectancy",
+    f"{current_country['lifeExp']:.1f} years",
+    f"{life_change:+.1f} years since 1952"
+)
+
+c2.metric(
+    "GDP per Capita",
+    f"${current_country['gdpPercap']:,.0f}",
+    f"{gdp_change:+.1f}% since 1952"
+    if gdp_change is not None else None
+)
+
+c3.metric(
+    "Population",
+    f"{current_country['pop'] / 1_000_000:.1f} M",
+    f"{pop_change:+.1f}% since 1952"
+    if pop_change is not None else None
+)
+
+
+# ==========================================
+# 11. COUNTRY VS CONTINENT EVOLUTION
+# ==========================================
+
+st.subheader("Country Evolution")
+
+country_fig = create_country_evolution_chart(
+    df,
+    country,
+    metric
+)
+
+st.plotly_chart(
+    country_fig,
+    use_container_width=True
+)
+
+
+# ==========================================
+# 12. COUNTRY COMPARISON
+# ==========================================
+
+st.divider()
+
+st.header("Country Comparison")
+
+# Initialize comparison list only once
+if "compare" not in st.session_state:
+    st.session_state.compare = []
+
+
+# Two buttons
+col1, col2 = st.columns(2)
+
+with col1:
+
+    if st.button(
+        f"Add {country} to comparison",
+        use_container_width=True
+    ):
+
+        if country not in st.session_state.compare:
+
+            st.session_state.compare.append(country)
+
+            st.success(
+                f"{country} added to comparison!"
+            )
+
+
+with col2:
+
+    if st.button(
+        "Clear comparison",
+        use_container_width=True
+    ):
+
+        st.session_state.compare = []
+
+
+# Display selected countries
+if st.session_state.compare:
+
+    st.write(
+        "Countries in comparison:",
+        ", ".join(st.session_state.compare)
+    )
+
+    comparison_fig = create_comparison_chart(
+        df,
+        st.session_state.compare,
+        metric
+    )
+
+    st.plotly_chart(
+        comparison_fig,
+        use_container_width=True
+    )
+
+else:
+
+    st.info(
+        "No countries added yet. "
+        "Click 'Add country to comparison' to begin."
     )

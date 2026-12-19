@@ -149,3 +149,114 @@ def create_evolution_chart(evo, metric, year):
     fig.update_layout(height=500)
 
     return fig
+
+
+def create_country_evolution_chart(df, country, metric):
+    """
+    Compare one country's evolution with its continent average.
+    For population, display only the country's population.
+    """
+
+    # Get the selected country's continent
+    country_info = df[df["country"] == country]
+
+    continent = country_info["continent"].iloc[0]
+
+    # Data for the selected country
+    country_data = country_info[["year", metric]].copy()
+    country_data["Series"] = country
+
+    # Population is a total, so we do not compare it
+    # with an average of the continent's population.
+    if metric == "pop":
+
+        fig = px.line(
+            country_data,
+            x="year",
+            y=metric,
+            color="Series",
+            markers=True,
+            title=f"{country} - Population Evolution",
+            labels={
+                "year": "Year",
+                "pop": "Population",
+                "Series": "Country"
+            }
+        )
+
+    else:
+
+        # Get all countries belonging to the same continent
+        continent_data = df[
+            df["continent"] == continent
+        ]
+
+        # Calculate the weighted average for each year
+        continent_avg = (
+            continent_data.groupby("year")
+            .apply(
+                lambda group: weighted_mean(group, metric),
+                include_groups=False
+            )
+            .reset_index(name=metric)
+        )
+
+        continent_avg["Series"] = f"{continent} average"
+
+        # Combine country and continent data
+        chart_data = pd.concat(
+            [
+                country_data,
+                continent_avg
+            ],
+            ignore_index=True
+        )
+
+        fig = px.line(
+            chart_data,
+            x="year",
+            y=metric,
+            color="Series",
+            markers=True,
+            title=f"{country} vs {continent} Average",
+            labels={
+                "year": "Year",
+                "lifeExp": "Life Expectancy (years)",
+                "gdpPercap": "GDP per Capita ($)",
+                "Series": "Comparison"
+            }
+        )
+
+    fig.update_layout(height=450)
+
+    return fig
+
+
+def create_comparison_chart(df, countries, metric):
+    """
+    Compare the evolution of multiple countries.
+    """
+
+    comparison_data = df[
+        df["country"].isin(countries)
+    ].copy()
+
+    fig = px.line(
+        comparison_data,
+        x="year",
+        y=metric,
+        color="country",
+        markers=True,
+        title=f"Country Comparison - {metric}",
+        labels={
+            "year": "Year",
+            "lifeExp": "Life Expectancy (years)",
+            "gdpPercap": "GDP per Capita ($)",
+            "pop": "Population",
+            "country": "Country"
+        }
+    )
+
+    fig.update_layout(height=500)
+
+    return fig

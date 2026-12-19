@@ -36,3 +36,29 @@ different colors in different charts or filtered views.
 Using CONTINENT_COLORS guarantees visual consistency
 across all dashboard charts.
 
+
+
+EXERCISE 3 — QUESTIONS
+
+(a) First, store the list in a normal variable compare = [].
+What happens? Why?
+
+The countries added to the list disappear after a Streamlit rerun.
+This happens because Streamlit executes the Python script again,
+recreating normal variables.
+
+st.session_state solves this problem by preserving values
+between reruns during the user's session.
+
+(b) Why is the continent average not shown when the metric
+is Population?
+
+Population is an additive quantity. We calculate the total
+population of a continent by summing the populations of
+its countries.
+
+Comparing one country's population with the average
+country population would be a different indicator.
+Therefore, we display only the selected country's
+population evolution in this chart.
+
