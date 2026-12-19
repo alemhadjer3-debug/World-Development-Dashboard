@@ -23,7 +23,6 @@ from src.charts import (
 
 st.set_page_config(
     page_title="World Development Dashboard",
-    page_icon="🌍",
     layout="wide"
 )
 
