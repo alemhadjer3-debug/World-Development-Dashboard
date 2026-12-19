@@ -1,0 +1,38 @@
+
+EXERCISE 1 — QUESTIONS
+
+(a) Why is a weighted mean better than d.lifeExp.mean()?
+
+A weighted mean considers the population of each country.
+It gives more importance to countries with larger populations
+and therefore better represents the average life expectancy
+of the selected population.
+
+(b) Population changes in %, life expectancy in years: why?
+
+Population is measured in people, so percentage change
+makes it easier to compare relative growth across regions.
+
+Life expectancy is measured in years, so its absolute
+difference in years is more meaningful and easier to interpret.
+
+
+
+EXERCISE 2 — QUESTIONS
+
+(a) Why use a logarithmic scale for GDP per capita?
+
+GDP per capita values vary significantly between countries.
+A logarithmic scale makes large differences easier to visualize
+and allows us to observe countries with both low and high GDP.
+
+(b) What happens when we remove color_discrete_map
+and filter on two continents?
+
+Plotly automatically assigns colors to categories.
+Without a fixed color map, the same continent may receive
+different colors in different charts or filtered views.
+
+Using CONTINENT_COLORS guarantees visual consistency
+across all dashboard charts.
+
